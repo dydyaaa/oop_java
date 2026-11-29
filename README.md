@@ -27,6 +27,23 @@ javac -encoding UTF-8 -d out src/main/java/finance/*.java src/main/java/finance/
 java -Dfile.encoding=UTF-8 -cp out finance.Main
 ```
 
+## Пример сессии
+
+```
+(не авторизован) > register ivan qwerty123
+(не авторизован) > login ivan qwerty123
+(ivan) > income 85000 зарплата аванс за ноябрь
+(ivan) > budget еда 20000
+(ivan) > expense 2499.90 еда продукты на неделю
+(ivan) > transfer oleg 3000 вернул долг
+(ivan) > stats еда,транспорт
+(ivan) > export csv backup
+(ivan) > exit
+```
+
+Команда `help` внутри приложения показывает тот же список команд с примерами
+и подсказками.
+
 ## Тесты
 
 ```bash
@@ -34,7 +51,7 @@ gradlew test
 ```
 
 33 теста (JUnit 5) в `src/test/java`: unit-тесты `Wallet`, `AuthService`,
-`FinanceService`, `CsvService` и интеграционные тесты `StorageService`
+`FinanceService`, `CsvService` и интеграционные тесты `FileStorage`
 (сохранение → перезапуск → загрузка, раздельные кошельки пользователей,
 перевод с фиксацией у обеих сторон). Отчёт: `build/reports/tests/test/index.html`.
 

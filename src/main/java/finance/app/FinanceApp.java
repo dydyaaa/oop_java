@@ -298,18 +298,26 @@ public class FinanceApp {
         StringBuilder sb = new StringBuilder();
         sb.append("=== Статистика по категориям: ").append(String.join(", ", categories))
           .append(" ===\n");
+        sb.append(String.format("  %-20s %12s %12s %12s %12s%n",
+                "Категория", "Доходы", "Расходы", "Бюджет", "Остаток"));
+        sb.append("  ").repeat("-", 70).append('\n');
         for (String category : categories) {
             double inc = currentWallet.totalByCategory(TransactionType.INCOME, category);
             double exp = currentWallet.totalByCategory(TransactionType.EXPENSE, category);
             String key = Wallet.normalizeCategory(category);
-            sb.append(String.format("  %s: доходы %.2f, расходы %.2f", key, inc, exp));
+            String budget = "-";
+            String remaining = "-";
             if (currentWallet.hasBudget(key)) {
                 double limit = currentWallet.getBudget(key);
-                sb.append(String.format(", бюджет %.2f, остаток %.2f", limit, limit - exp));
+                budget = String.format("%.2f", limit);
+                remaining = String.format("%.2f", limit - exp)
+                        + (limit - exp < 0 ? " [ПРЕВЫШЕН!]" : "");
             }
-            sb.append('\n');
+            sb.append(String.format("  %-20s %12.2f %12.2f %12s %12s%n",
+                    key, inc, exp, budget, remaining));
         }
-        sb.append(String.format("ИТОГО: доходы %.2f, расходы %.2f%n", income, expense));
+        sb.append("  ").repeat("-", 70).append('\n');
+        sb.append(String.format("  %-20s %12.2f %12.2f%n", "ИТОГО", income, expense));
 
         List<String> notFound = new ArrayList<>(notFoundIncome);
         notFound.retainAll(notFoundExpense);
@@ -325,29 +333,32 @@ public class FinanceApp {
         double income = currentWallet.total(TransactionType.INCOME);
         double expense = currentWallet.total(TransactionType.EXPENSE);
 
-        sb.append("========== Финансовая сводка (").append(currentUser.getLogin())
-          .append(") ==========\n");
-        sb.append(String.format("Общие доходы:  %.2f%n", income));
-        sb.append(String.format("Общие расходы: %.2f%n", expense));
-        sb.append(String.format("Баланс:        %.2f%n", currentWallet.balance()));
+        sb.append("================ Финансовая сводка (").append(currentUser.getLogin())
+          .append(") ================\n");
+        sb.append(String.format("  Доходы:  %12.2f%n", income));
+        sb.append(String.format("  Расходы: %12.2f%n", expense));
+        sb.append(String.format("  Баланс:  %12.2f%n", currentWallet.balance()));
 
-        sb.append("\n--- Доходы по категориям ---\n");
-        appendCategoryLines(sb, TransactionType.INCOME);
+        sb.append("\nДоходы по категориям:\n");
+        appendCategoryTable(sb, TransactionType.INCOME);
 
-        sb.append("\n--- Расходы по категориям ---\n");
-        appendCategoryLines(sb, TransactionType.EXPENSE);
+        sb.append("\nРасходы по категориям:\n");
+        appendCategoryTable(sb, TransactionType.EXPENSE);
 
-        sb.append("\n--- Бюджеты ---\n");
+        sb.append("\nБюджеты:\n");
         Map<String, Double> budgets = currentWallet.getBudgets();
         if (budgets.isEmpty()) {
-            sb.append("  Бюджеты не установлены.\n");
+            sb.append("  Бюджеты не установлены (команда: budget <категория> <лимит>).\n");
         } else {
+            sb.append(String.format("  %-20s %12s %12s %12s%n",
+                    "Категория", "Потрачено", "Лимит", "Остаток"));
+            sb.append("  ").repeat("-", 60).append('\n');
             for (Map.Entry<String, Double> entry : budgets.entrySet()) {
                 String category = entry.getKey();
                 double limit = entry.getValue();
                 double spent = currentWallet.totalByCategory(TransactionType.EXPENSE, category);
                 double remaining = limit - spent;
-                sb.append(String.format("  %s: потрачено %.2f из %.2f, остаток %.2f%s%n",
+                sb.append(String.format("  %-20s %12.2f %12.2f %12.2f%s%n",
                         category, spent, limit, remaining,
                         remaining < 0 ? "  [ПРЕВЫШЕН!]" : ""));
             }
@@ -359,16 +370,22 @@ public class FinanceApp {
         return sb.toString();
     }
 
-    private void appendCategoryLines(StringBuilder sb, TransactionType type) {
+    private void appendCategoryTable(StringBuilder sb, TransactionType type) {
         List<String> categories = currentWallet.categoriesOf(type);
         if (categories.isEmpty()) {
             sb.append("  Нет операций.\n");
             return;
         }
+        sb.append(String.format("  %-20s %12s%n", "Категория", "Сумма"));
+        sb.append("  ").repeat("-", 34).append('\n');
+        double total = 0;
         for (String category : categories) {
-            sb.append(String.format("  %s: %.2f%n", category,
-                    currentWallet.totalByCategory(type, category)));
+            double sum = currentWallet.totalByCategory(type, category);
+            total += sum;
+            sb.append(String.format("  %-20s %12.2f%n", category, sum));
         }
+        sb.append("  ").repeat("-", 34).append('\n');
+        sb.append(String.format("  %-20s %12.2f%n", "ИТОГО", total));
     }
 
     private void printHistory(String[] parts) {
@@ -477,7 +494,11 @@ public class FinanceApp {
                 Команды:
                   register <логин> <пароль>  — регистрация
                   login <логин> <пароль>     — вход
-                  exit                       — выход из приложения""");
+                  exit                       — выход из приложения
+
+                Пример:
+                  register ivan qwerty123
+                  login ivan qwerty123""");
     }
 
     private void printHelpUser() {
@@ -499,6 +520,21 @@ public class FinanceApp {
                   export csv <файл>                      — выгрузить операции в CSV
                   import csv <файл>                      — загрузить операции из CSV
                   logout                                 — выйти из аккаунта (данные сохранятся)
-                  exit                                   — выход из приложения (данные сохранятся)""");
+                  exit                                   — выход из приложения (данные сохранятся)
+
+                Примеры:
+                  income 85000 зарплата аванс за ноябрь
+                  expense 2499.90 еда продукты на неделю
+                  budget еда 20000
+                  transfer ivan 3000 вернул долг
+                  stats еда,транспорт,развлечения
+                  category rename еда питание
+                  export csv backup
+
+                Подсказки:
+                  • Имена категорий не чувствительны к регистру: "Еда" = "еда".
+                  • Сумму можно вводить с точкой или запятой: 99.50 или 99,50.
+                  • При расходе выше 80% бюджета и при превышении лимита
+                    приложение предупредит сразу после операции.""");
     }
 }
