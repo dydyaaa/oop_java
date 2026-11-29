@@ -5,15 +5,33 @@
 в памяти и сохраняются в файлы (`data/`) при выходе / `logout`, загружаются
 при входе.
 
-## Сборка и запуск
+## Сборка и запуск (Gradle)
 
 ```bash
-javac -encoding UTF-8 -d out src/finance/*.java src/finance/*/*.java
+gradlew build        # компиляция + тесты
+gradlew run          # запуск приложения
+gradlew test         # только тесты
+```
+
+В Windows используйте `gradlew.bat` вместо `gradlew`. Требуется JDK 21
+и переменная окружения `JAVA_HOME`, указывающая на него, например:
+`C:\Program Files\Java\jdk-21.0.12`.
+
+В Windows-консоли перед `gradlew run` выполните `chcp 65001` для корректной
+кириллицы.
+
+### Сборка без Gradle (вручную)
+
+```bash
+javac -encoding UTF-8 -d out src/main/java/finance/*.java src/main/java/finance/*/*.java
 java -Dfile.encoding=UTF-8 -cp out finance.Main
 ```
 
-В Windows-консоли перед запуском выполните `chcp 65001` для корректной
-кириллицы.
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`): на каждый push и pull request
+проект собирается и прогоняются тесты на JDK 21, отчёт о тестах прикрепляется
+к запуску.
 
 ## Команды
 
