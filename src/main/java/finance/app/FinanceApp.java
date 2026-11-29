@@ -64,7 +64,7 @@ public class FinanceApp {
     }
 
     private boolean dispatch(String line) {
-        String[] parts = line.split("\\s+");
+        String[] parts = tokenize(line);
         String command = parts[0].toLowerCase();
 
         if (currentUser == null) {
@@ -82,12 +82,12 @@ public class FinanceApp {
         }
 
         return switch (command) {
-            case "income" -> { addOperation(TransactionType.INCOME, parts, line); yield true; }
-            case "expense" -> { addOperation(TransactionType.EXPENSE, parts, line); yield true; }
+            case "income" -> { addOperation(TransactionType.INCOME, parts); yield true; }
+            case "expense" -> { addOperation(TransactionType.EXPENSE, parts); yield true; }
             case "budget" -> { handleBudget(parts); yield true; }
             case "category" -> { handleCategory(parts); yield true; }
             case "categories" -> { printCategories(); yield true; }
-            case "transfer" -> { transfer(parts, line); yield true; }
+            case "transfer" -> { transfer(parts); yield true; }
             case "stats" -> { printStats(parts); yield true; }
             case "history" -> { printHistory(parts); yield true; }
             case "export" -> { handleExport(parts); yield true; }
@@ -128,12 +128,12 @@ public class FinanceApp {
         currentWallet = null;
     }
 
-    private void addOperation(TransactionType type, String[] parts, String rawLine) {
+    private void addOperation(TransactionType type, String[] parts) {
         requireArgs(parts, 3, (type == TransactionType.INCOME ? "income" : "expense")
                 + " <сумма> <категория> [заметка]");
         double amount = parseAmount(parts[1]);
         String category = parts[2];
-        String note = extractNote(rawLine);
+        String note = extractNote(parts);
 
         List<String> alerts = type == TransactionType.INCOME
                 ? financeService.addIncome(currentWallet, category, amount, note)
@@ -261,10 +261,10 @@ public class FinanceApp {
         System.out.print(sb);
     }
 
-    private void transfer(String[] parts, String rawLine) {
+    private void transfer(String[] parts) {
         requireArgs(parts, 3, "transfer <логин_получателя> <сумма> [заметка]");
         double amount = parseAmount(parts[2]);
-        String note = extractNote(rawLine);
+        String note = extractNote(parts);
         List<String> alerts = financeService.transfer(currentWallet,
                 currentUser.getLogin(), parts[1], amount, note);
         System.out.printf("Перевод %.2f пользователю '%s' выполнен.%n", amount, parts[1]);
@@ -484,9 +484,41 @@ public class FinanceApp {
         }
     }
 
-    private String extractNote(String rawLine) {
-        String[] tokens = rawLine.split("\\s+", 4);
-        return tokens.length > 3 ? tokens[3] : "";
+    /**
+     * Разбивает строку команды на токены. Текст в двойных кавычках — один
+     * токен (для категорий с пробелами: expense 3000 "коммунальные услуги").
+     */
+    private String[] tokenize(String line) {
+        List<String> tokens = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        boolean inQuotes = false;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (c == '"') {
+                inQuotes = !inQuotes;
+            } else if (Character.isWhitespace(c) && !inQuotes) {
+                if (!current.isEmpty()) {
+                    tokens.add(current.toString());
+                    current.setLength(0);
+                }
+            } else {
+                current.append(c);
+            }
+        }
+        if (inQuotes) {
+            throw new IllegalArgumentException("Незакрытая кавычка в команде.");
+        }
+        if (!current.isEmpty()) {
+            tokens.add(current.toString());
+        }
+        return tokens.toArray(new String[0]);
+    }
+
+    /** Заметка — все токены после третьего (для income/expense/transfer). */
+    private String extractNote(String[] parts) {
+        return parts.length > 3
+                ? String.join(" ", java.util.Arrays.copyOfRange(parts, 3, parts.length))
+                : "";
     }
 
     private void printHelpGuest() {
@@ -533,6 +565,8 @@ public class FinanceApp {
 
                 Подсказки:
                   • Имена категорий не чувствительны к регистру: "Еда" = "еда".
+                  • Категорию с пробелами пишите в кавычках:
+                    expense 3000 "коммунальные услуги"
                   • Сумму можно вводить с точкой или запятой: 99.50 или 99,50.
                   • При расходе выше 80% бюджета и при превышении лимита
                     приложение предупредит сразу после операции.""");
