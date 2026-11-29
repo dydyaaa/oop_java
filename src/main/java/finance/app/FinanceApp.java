@@ -19,7 +19,8 @@ import java.util.Scanner;
 
 public class FinanceApp {
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner =
+            new Scanner(System.in, java.nio.charset.StandardCharsets.UTF_8);
     private final AuthService authService;
     private final FinanceService financeService;
     private final CsvService csvService;
