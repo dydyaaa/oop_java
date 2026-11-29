@@ -20,8 +20,8 @@ public class StorageService {
     public StorageService(String dataDirPath) {
         this.dataDir = new File(dataDirPath);
         this.usersFile = new File(dataDir, "users.dat");
-        if (!dataDir.exists()) {
-            dataDir.mkdirs();
+        if (!dataDir.exists() && !dataDir.mkdirs()) {
+            System.out.println("Не удалось создать каталог данных: " + dataDirPath);
         }
     }
 
@@ -66,10 +66,6 @@ public class StorageService {
         } catch (IOException e) {
             System.out.println("Не удалось сохранить кошелёк: " + e.getMessage());
         }
-    }
-
-    public boolean walletExists(String login) {
-        return walletFile(login).exists();
     }
 
     private File walletFile(String login) {

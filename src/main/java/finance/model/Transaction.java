@@ -42,18 +42,6 @@ public class Transaction implements Serializable {
         return amount;
     }
 
-    public String getNote() {
-        return note;
-    }
-
-    public LocalDateTime getDateTime() {
-        return dateTime;
-    }
-
-    public String getCounterparty() {
-        return counterparty;
-    }
-
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();

@@ -127,7 +127,7 @@ public class FinanceApp {
                 + " <сумма> <категория> [заметка]");
         double amount = parseAmount(parts[1]);
         String category = parts[2];
-        String note = extractNote(rawLine, 3);
+        String note = extractNote(rawLine);
 
         List<String> alerts = type == TransactionType.INCOME
                 ? financeService.addIncome(currentWallet, category, amount, note)
@@ -157,7 +157,7 @@ public class FinanceApp {
     private void transfer(String[] parts, String rawLine) {
         requireArgs(parts, 3, "transfer <логин_получателя> <сумма> [заметка]");
         double amount = parseAmount(parts[2]);
-        String note = extractNote(rawLine, 3);
+        String note = extractNote(rawLine);
         List<String> alerts = financeService.transfer(currentWallet,
                 currentUser.getLogin(), parts[1], amount, note);
         System.out.printf("Перевод %.2f пользователю '%s' выполнен.%n", amount, parts[1]);
@@ -317,9 +317,9 @@ public class FinanceApp {
         }
     }
 
-    private String extractNote(String rawLine, int skipTokens) {
-        String[] tokens = rawLine.split("\\s+", skipTokens + 1);
-        return tokens.length > skipTokens ? tokens[skipTokens] : "";
+    private String extractNote(String rawLine) {
+        String[] tokens = rawLine.split("\\s+", 4);
+        return tokens.length > 3 ? tokens[3] : "";
     }
 
     private void printHelpGuest() {
