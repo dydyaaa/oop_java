@@ -92,7 +92,7 @@ class FinanceServiceTest {
         Wallet recipientWallet = new StorageService(tempDir.toString()).loadWallet("bob");
         assertEquals(3_000, recipientWallet.totalByCategory(TransactionType.INCOME,
                 FinanceService.TRANSFER_CATEGORY), 0.001);
-        assertEquals("alice", recipientWallet.getTransactions().get(0).getCounterparty());
+        assertEquals("alice", recipientWallet.getTransactions().getFirst().getCounterparty());
     }
 
     @Test

@@ -88,7 +88,7 @@ class CsvServiceTest {
 
         assertEquals(2, result.imported());
         assertEquals(4, result.errors().size());
-        assertTrue(result.errors().get(0).contains("строка 3"));
+        assertTrue(result.errors().getFirst().contains("строка 3"));
         assertEquals(1_500, wallet.total(TransactionType.INCOME), 0.001);
 
         // дата из файла сохранена
