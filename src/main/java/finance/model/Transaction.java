@@ -10,7 +10,7 @@ public class Transaction implements Serializable {
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final TransactionType type;
-    private final String category;
+    private String category;
     private final double amount;
     private final String note;
     private final LocalDateTime dateTime;
@@ -36,6 +36,10 @@ public class Transaction implements Serializable {
 
     public String getCategory() {
         return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
     }
 
     public double getAmount() {

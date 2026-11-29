@@ -41,6 +41,45 @@ public class Wallet implements Serializable {
         return Collections.unmodifiableMap(budgets);
     }
 
+    public void removeBudget(String category) {
+        budgets.remove(normalizeCategory(category));
+    }
+
+    public boolean hasAnyTransactions(String category) {
+        String key = normalizeCategory(category);
+        for (Transaction t : transactions) {
+            if (normalizeCategory(t.getCategory()).equals(key)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int renameCategory(String from, String to) {
+        String oldKey = normalizeCategory(from);
+        String newKey = normalizeCategory(to);
+        int updated = 0;
+        for (Transaction t : transactions) {
+            if (normalizeCategory(t.getCategory()).equals(oldKey)) {
+                t.setCategory(newKey);
+                updated++;
+            }
+        }
+        Double budget = budgets.remove(oldKey);
+        if (budget != null) {
+            budgets.merge(newKey, budget, Math::max);
+        }
+        return updated;
+    }
+
+    public int deleteCategory(String category) {
+        String key = normalizeCategory(category);
+        int before = transactions.size();
+        transactions.removeIf(t -> normalizeCategory(t.getCategory()).equals(key));
+        budgets.remove(key);
+        return before - transactions.size();
+    }
+
     public double total(TransactionType type) {
         double sum = 0;
         for (Transaction t : transactions) {
