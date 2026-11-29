@@ -30,7 +30,17 @@ public class StorageService {
             return new HashMap<>();
         }
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(usersFile))) {
-            return (Map<String, User>) in.readObject();
+            Object obj = in.readObject();
+            Map<String, User> result = new HashMap<>();
+            if (obj instanceof Map<?, ?> map) {
+                for (Map.Entry<?, ?> entry : map.entrySet()) {
+                    if (entry.getKey() instanceof String key
+                            && entry.getValue() instanceof User user) {
+                        result.put(key, user);
+                    }
+                }
+            }
+            return result;
         } catch (IOException | ClassNotFoundException e) {
             System.out.println("Не удалось прочитать реестр пользователей: " + e.getMessage());
             return new HashMap<>();
