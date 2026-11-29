@@ -12,12 +12,12 @@ import java.io.ObjectOutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-public class StorageService {
+public class FileStorage implements Storage {
 
     private final File dataDir;
     private final File usersFile;
 
-    public StorageService(String dataDirPath) {
+    public FileStorage(String dataDirPath) {
         this.dataDir = new File(dataDirPath);
         this.usersFile = new File(dataDir, "users.dat");
         if (!dataDir.exists() && !dataDir.mkdirs()) {
@@ -25,6 +25,7 @@ public class StorageService {
         }
     }
 
+    @Override
     public Map<String, User> loadUsers() {
         if (!usersFile.exists()) {
             return new HashMap<>();
@@ -47,6 +48,7 @@ public class StorageService {
         }
     }
 
+    @Override
     public void saveUsers(Map<String, User> users) {
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(usersFile))) {
             out.writeObject(users);
@@ -55,6 +57,7 @@ public class StorageService {
         }
     }
 
+    @Override
     public Wallet loadWallet(String login) {
         File file = walletFile(login);
         if (!file.exists()) {
@@ -69,6 +72,7 @@ public class StorageService {
         }
     }
 
+    @Override
     public void saveWallet(String login, Wallet wallet) {
         try (ObjectOutputStream out =
                      new ObjectOutputStream(new FileOutputStream(walletFile(login)))) {

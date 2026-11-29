@@ -1,7 +1,7 @@
 package finance.service;
 
 import finance.model.User;
-import finance.storage.StorageService;
+import finance.storage.FileStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -22,7 +22,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(new StorageService(tempDir.toString()));
+        authService = new AuthService(new FileStorage(tempDir.toString()));
     }
 
     @Test
@@ -71,8 +71,7 @@ class AuthServiceTest {
     @Test
     void usersSurviveRestart() {
         authService.register("alice", "pass123");
-        // новый экземпляр сервиса поверх той же папки — имитация перезапуска
-        AuthService reloaded = new AuthService(new StorageService(tempDir.toString()));
+        AuthService reloaded = new AuthService(new FileStorage(tempDir.toString()));
         assertDoesNotThrow(() -> reloaded.login("alice", "pass123"));
     }
 }

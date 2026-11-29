@@ -1,7 +1,7 @@
 package finance.service;
 
 import finance.model.User;
-import finance.storage.StorageService;
+import finance.storage.Storage;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -11,9 +11,9 @@ import java.util.Map;
 public class AuthService {
 
     private final Map<String, User> users;
-    private final StorageService storage;
+    private final Storage storage;
 
-    public AuthService(StorageService storage) {
+    public AuthService(Storage storage) {
         this.storage = storage;
         this.users = storage.loadUsers();
     }

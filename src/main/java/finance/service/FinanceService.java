@@ -3,7 +3,7 @@ package finance.service;
 import finance.model.Transaction;
 import finance.model.TransactionType;
 import finance.model.Wallet;
-import finance.storage.StorageService;
+import finance.storage.Storage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,10 +12,10 @@ public class FinanceService {
 
     public static final String TRANSFER_CATEGORY = "переводы";
 
-    private final StorageService storage;
+    private final Storage storage;
     private final AuthService authService;
 
-    public FinanceService(StorageService storage, AuthService authService) {
+    public FinanceService(Storage storage, AuthService authService) {
         this.storage = storage;
         this.authService = authService;
     }

@@ -2,7 +2,7 @@ package finance.service;
 
 import finance.model.TransactionType;
 import finance.model.Wallet;
-import finance.storage.StorageService;
+import finance.storage.FileStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -25,7 +25,7 @@ class FinanceServiceTest {
 
     @BeforeEach
     void setUp() {
-        StorageService storage = new StorageService(tempDir.toString());
+        FileStorage storage = new FileStorage(tempDir.toString());
         authService = new AuthService(storage);
         financeService = new FinanceService(storage, authService);
         wallet = new Wallet();
@@ -82,14 +82,12 @@ class FinanceServiceTest {
 
         List<String> alerts = financeService.transfer(wallet, "alice", "bob", 3_000, "долг");
 
-        // у отправителя — расход
         assertEquals(3_000, wallet.totalByCategory(TransactionType.EXPENSE,
                 FinanceService.TRANSFER_CATEGORY), 0.001);
         assertEquals(7_000, wallet.balance(), 0.001);
         assertTrue(alerts.isEmpty());
 
-        // у получателя — доход, виден после загрузки его кошелька
-        Wallet recipientWallet = new StorageService(tempDir.toString()).loadWallet("bob");
+        Wallet recipientWallet = new FileStorage(tempDir.toString()).loadWallet("bob");
         assertEquals(3_000, recipientWallet.totalByCategory(TransactionType.INCOME,
                 FinanceService.TRANSFER_CATEGORY), 0.001);
         assertEquals("alice", recipientWallet.getTransactions().getFirst().getCounterparty());

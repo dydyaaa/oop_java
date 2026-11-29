@@ -7,7 +7,7 @@ import finance.model.Wallet;
 import finance.service.AuthService;
 import finance.service.CsvService;
 import finance.service.FinanceService;
-import finance.storage.StorageService;
+import finance.storage.Storage;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -23,13 +23,13 @@ public class FinanceApp {
     private final AuthService authService;
     private final FinanceService financeService;
     private final CsvService csvService;
-    private final StorageService storage;
+    private final Storage storage;
 
     private User currentUser;
     private Wallet currentWallet;
 
     public FinanceApp(AuthService authService, FinanceService financeService,
-                      CsvService csvService, StorageService storage) {
+                      CsvService csvService, Storage storage) {
         this.authService = authService;
         this.financeService = financeService;
         this.csvService = csvService;

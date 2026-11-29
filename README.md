@@ -71,7 +71,10 @@ GitHub Actions (`.github/workflows/ci.yml`): на каждый push и pull requ
 
 - `finance.model` — `User`, `Wallet`, `Transaction`, `TransactionType`
 - `finance.service` — `AuthService` (SHA-256-хэши паролей), `FinanceService` (операции, оповещения, переводы), `CsvService` (экспорт/импорт CSV)
-- `finance.storage` — `StorageService` (сериализация: `data/users.dat`, `data/wallet_<логин>.dat`)
+- `finance.storage` — интерфейс `Storage` + реализация `FileStorage`
+  (сериализация: `data/users.dat`, `data/wallet_<логин>.dat`).
+  Сервисы зависят только от интерфейса — хранилище можно заменить (БД, память),
+  не трогая бизнес-логику.
 - `finance.app` — `FinanceApp` (цикл чтения команд, валидация ввода, отчёты)
 
 Имена категорий нормализуются (нижний регистр, без пробелов по краям), поэтому
