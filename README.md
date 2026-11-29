@@ -27,6 +27,17 @@ javac -encoding UTF-8 -d out src/main/java/finance/*.java src/main/java/finance/
 java -Dfile.encoding=UTF-8 -cp out finance.Main
 ```
 
+## Тесты
+
+```bash
+gradlew test
+```
+
+33 теста (JUnit 5) в `src/test/java`: unit-тесты `Wallet`, `AuthService`,
+`FinanceService`, `CsvService` и интеграционные тесты `StorageService`
+(сохранение → перезапуск → загрузка, раздельные кошельки пользователей,
+перевод с фиксацией у обеих сторон). Отчёт: `build/reports/tests/test/index.html`.
+
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`): на каждый push и pull request
@@ -52,17 +63,27 @@ GitHub Actions (`.github/workflows/ci.yml`): на каждый push и pull requ
 | `history [N]` | последние N операций |
 | `balance` | текущий баланс |
 | `export <файл>` | сохранить отчёт в txt-файл |
+| `export csv <файл>` | выгрузить все операции в CSV |
+| `import csv <файл>` | загрузить операции из CSV (добавляются к текущим) |
 | `logout` / `exit` | выход с сохранением данных |
 
 ## Структура
 
 - `finance.model` — `User`, `Wallet`, `Transaction`, `TransactionType`
-- `finance.service` — `AuthService` (SHA-256-хэши паролей), `FinanceService` (операции, оповещения, переводы)
+- `finance.service` — `AuthService` (SHA-256-хэши паролей), `FinanceService` (операции, оповещения, переводы), `CsvService` (экспорт/импорт CSV)
 - `finance.storage` — `StorageService` (сериализация: `data/users.dat`, `data/wallet_<логин>.dat`)
 - `finance.app` — `FinanceApp` (цикл чтения команд, валидация ввода, отчёты)
 
 Имена категорий нормализуются (нижний регистр, без пробелов по краям), поэтому
 `Еда` и `еда` — одна категория.
+
+## Формат CSV
+
+`type;category;amount;dateTime;counterparty;note` — разделитель `;`, первая
+строка-заголовок необязательна. Поля с `;` или кавычками обрамляются кавычками
+(кавычки внутри удваиваются). При импорте обязательны только первые три поля;
+дату можно опустить (подставится текущая). Некорректные строки пропускаются
+с указанием номера строки и причины.
 
 ## Оповещения
 

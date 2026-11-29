@@ -5,6 +5,7 @@ import finance.model.TransactionType;
 import finance.model.User;
 import finance.model.Wallet;
 import finance.service.AuthService;
+import finance.service.CsvService;
 import finance.service.FinanceService;
 import finance.storage.StorageService;
 
@@ -21,15 +22,17 @@ public class FinanceApp {
     private final Scanner scanner = new Scanner(System.in);
     private final AuthService authService;
     private final FinanceService financeService;
+    private final CsvService csvService;
     private final StorageService storage;
 
     private User currentUser;
     private Wallet currentWallet;
 
     public FinanceApp(AuthService authService, FinanceService financeService,
-                      StorageService storage) {
+                      CsvService csvService, StorageService storage) {
         this.authService = authService;
         this.financeService = financeService;
+        this.csvService = csvService;
         this.storage = storage;
     }
 
@@ -87,7 +90,8 @@ public class FinanceApp {
             case "transfer" -> { transfer(parts, line); yield true; }
             case "stats" -> { printStats(parts); yield true; }
             case "history" -> { printHistory(parts); yield true; }
-            case "export" -> { exportToFile(parts); yield true; }
+            case "export" -> { handleExport(parts); yield true; }
+            case "import" -> { importCsv(parts); yield true; }
             case "balance" -> { System.out.printf("Баланс: %.2f%n", currentWallet.balance()); yield true; }
             case "logout" -> { logoutAndSave(); yield true; }
             case "help" -> { printHelpUser(); yield true; }
@@ -388,6 +392,49 @@ public class FinanceApp {
         }
     }
 
+    private void handleExport(String[] parts) {
+        if (parts.length >= 2 && parts[1].equalsIgnoreCase("csv")) {
+            requireArgs(parts, 3, "export csv <файл>");
+            exportCsv(parts[2]);
+            return;
+        }
+        exportToFile(parts);
+    }
+
+    private void exportCsv(String fileName) {
+        if (!fileName.endsWith(".csv")) {
+            fileName += ".csv";
+        }
+        try {
+            int count = csvService.exportToCsv(currentWallet,
+                    java.nio.file.Path.of(fileName));
+            System.out.printf("Экспортировано операций: %d → %s%n", count, fileName);
+        } catch (IOException e) {
+            throw new IllegalStateException("Не удалось записать файл: " + e.getMessage());
+        }
+    }
+
+    private void importCsv(String[] parts) {
+        requireArgs(parts, 3, "import csv <файл>");
+        if (!parts[1].equalsIgnoreCase("csv")) {
+            throw new IllegalArgumentException(
+                    "Поддерживается только CSV: import csv <файл>");
+        }
+        try {
+            CsvService.ImportResult result = csvService.importFromCsv(currentWallet,
+                    java.nio.file.Path.of(parts[2]));
+            System.out.printf("Импортировано операций: %d.%n", result.imported());
+            for (String error : result.errors()) {
+                System.out.println("  Пропущена " + error);
+            }
+            if (result.imported() > 0) {
+                System.out.printf("Баланс после импорта: %.2f%n", currentWallet.balance());
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Не удалось прочитать файл: " + e.getMessage());
+        }
+    }
+
     private void exportToFile(String[] parts) {
         requireArgs(parts, 2, "export <имя_файла>");
         String fileName = parts[1];
@@ -448,7 +495,9 @@ public class FinanceApp {
                   stats <кат1,кат2,...>                  — статистика по выбранным категориям
                   history [N]                            — последние N операций
                   balance                                — текущий баланс
-                  export <имя_файла>                     — сохранить отчёт в файл
+                  export <имя_файла>                     — сохранить отчёт в txt-файл
+                  export csv <файл>                      — выгрузить операции в CSV
+                  import csv <файл>                      — загрузить операции из CSV
                   logout                                 — выйти из аккаунта (данные сохранятся)
                   exit                                   — выход из приложения (данные сохранятся)""");
     }

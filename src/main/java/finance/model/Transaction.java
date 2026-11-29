@@ -22,12 +22,18 @@ public class Transaction implements Serializable {
 
     public Transaction(TransactionType type, String category, double amount,
                        String note, String counterparty) {
+        this(type, category, amount, note, counterparty, LocalDateTime.now());
+    }
+
+    /** Полный конструктор — используется при импорте, чтобы сохранить исходную дату. */
+    public Transaction(TransactionType type, String category, double amount,
+                       String note, String counterparty, LocalDateTime dateTime) {
         this.type = type;
         this.category = category;
         this.amount = amount;
         this.note = note == null ? "" : note;
         this.counterparty = counterparty;
-        this.dateTime = LocalDateTime.now();
+        this.dateTime = dateTime;
     }
 
     public TransactionType getType() {
@@ -44,6 +50,18 @@ public class Transaction implements Serializable {
 
     public double getAmount() {
         return amount;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public LocalDateTime getDateTime() {
+        return dateTime;
+    }
+
+    public String getCounterparty() {
+        return counterparty;
     }
 
     @Override
